@@ -2,10 +2,14 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/saintparish4/tokbench/internal/report"
 	"github.com/saintparish4/tokbench/internal/stub"
 )
 
@@ -16,32 +20,97 @@ func runCLI(t *testing.T, args ...string) (stdout, stderr string, err error) {
 	return out.String(), errOut.String(), err
 }
 
-func TestRunSingleStreamPrintsMetrics(t *testing.T) {
+// sweep is a two-level run small enough to finish instantly against the stub.
+func sweep(baseURL string, extra ...string) []string {
+	args := []string{
+		"run", "--base-url", baseURL + "/v1", "--model", "stub",
+		"--concurrency", "1,2", "--requests", "4", "--duration", "0",
+		"--gen-tokens", "8", "--prompt-tokens", "16",
+	}
+	return append(args, extra...)
+}
+
+func TestRunSweepReportsEveryLevel(t *testing.T) {
 	srv := httptest.NewServer(stub.Handler(stub.Options{}))
 	defer srv.Close()
+	path := filepath.Join(t.TempDir(), "run.json")
 
-	out, _, err := runCLI(t, "run", "--base-url", srv.URL+"/v1", "--model", "stub",
-		"--gen-tokens", "8", "--prompt-tokens", "16")
+	out, progress, err := runCLI(t, sweep(srv.URL,
+		"--gpu-hourly-usd", "3.60", "--gpu-type", "none", "--label", "stub",
+		"--format", "json", "--out", path)...)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"ttft", "inter-token", "8 (source: usage)", "tok/s"} {
-		if !strings.Contains(out, want) {
-			t.Errorf("output is missing %q:\n%s", want, out)
+	var rep report.Report
+	if err := json.Unmarshal([]byte(out), &rep); err != nil {
+		t.Fatalf("stdout is not a report: %v\n%s", err, out)
+	}
+	if len(rep.Levels) != 2 {
+		t.Fatalf("got %d levels, want 2", len(rep.Levels))
+	}
+	for _, l := range rep.Levels {
+		if l.Requests != 4 || l.Errors != 0 || l.OutputTokens != 32 || l.TokenSource != "usage" {
+			t.Errorf("concurrency %d: %+v", l.Concurrency, l)
 		}
+		if l.USDPer1MOutput == nil {
+			t.Errorf("concurrency %d: no cost despite a price and throughput", l.Concurrency)
+		}
+	}
+	m := rep.Manifest
+	if m.EndpointHost != strings.TrimPrefix(srv.URL, "http://") || m.Label != "stub" || m.GPUType != "none" {
+		t.Errorf("manifest identity: %+v", m)
+	}
+	if len(m.PromptSetSHA256) != 64 || m.GenTokens != 8 || m.Interrupted {
+		t.Errorf("manifest run settings: %+v", m)
+	}
+	file, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(file) != out {
+		t.Error("--out file differs from the JSON on stdout")
+	}
+	if n := strings.Count(progress, "concurrency "); n != 2 {
+		t.Errorf("%d progress lines on stderr, want 2", n)
 	}
 }
 
-func TestRunLabelsChunkCountFallback(t *testing.T) {
+func TestRunTableWarnsOnChunkCountFallback(t *testing.T) {
 	srv := httptest.NewServer(stub.Handler(stub.Options{OmitUsage: true}))
 	defer srv.Close()
 
-	out, _, err := runCLI(t, "run", "--base-url", srv.URL+"/v1", "--model", "stub", "--gen-tokens", "8")
+	out, _, err := runCLI(t, sweep(srv.URL)...)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out, "8 (source: chunks)") {
-		t.Errorf("fallback is not labelled:\n%s", out)
+	if !strings.Contains(out, "ttft p99") || strings.Count(out, "counted tokens from chunks") != 2 {
+		t.Errorf("want a table with one fallback warning per level:\n%s", out)
+	}
+}
+
+func TestRunNeverPrintsTheAPIKey(t *testing.T) {
+	srv := httptest.NewServer(stub.Handler(stub.Options{}))
+	defer srv.Close()
+
+	out, progress, err := runCLI(t, sweep(srv.URL, "--api-key", "sk-do-not-print", "--format", "json")...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(out+progress, "sk-do-not-print") {
+		t.Error("the API key appears in the output")
+	}
+}
+
+func TestRunFailsFastWhenEndpointIsDown(t *testing.T) {
+	srv := httptest.NewServer(stub.Handler(stub.Options{}))
+	srv.Close()
+
+	out, _, err := runCLI(t, sweep(srv.URL)...)
+	if err == nil || !strings.Contains(err.Error(), "warmup at concurrency 1") {
+		t.Fatalf("err = %v, want a warmup failure", err)
+	}
+	if out != "" {
+		t.Errorf("a report was printed for a run that measured nothing:\n%s", out)
 	}
 }
 
