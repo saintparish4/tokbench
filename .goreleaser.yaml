@@ -1,0 +1,36 @@
+# Release config for tokbench: one static binary per OS and architecture
+# Run `goreleaser check` after any edit 
+version: 2
+
+project_name: tokbench
+
+builds:
+  - id: tokbench
+    main: ./cmd/tokbench
+    binary: tokbench
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - formats: ["tar.gz"]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: ["zip"]
+
+checksum:
+  name_template: checksums.txt
+
+release:
+  prerelease: auto
