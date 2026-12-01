@@ -22,9 +22,11 @@ import (
 	"os/signal"
 	"runtime/debug"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/saintparish4/tokbench/internal/client"
+	"github.com/saintparish4/tokbench/internal/compare"
 	"github.com/saintparish4/tokbench/internal/config"
 	"github.com/saintparish4/tokbench/internal/cost"
 	"github.com/saintparish4/tokbench/internal/prompt"
@@ -35,7 +37,7 @@ import (
 // version is overwritten at release time with -ldflags "-X main.version=...".
 var version = "dev"
 
-const usage = "usage: tokbench <run|version> [flags]; see tokbench run -h"
+const usage = "usage: tokbench <run|compare|version> [flags]; see tokbench run -h"
 
 func main() {
 	os.Exit(realMain())
@@ -62,6 +64,8 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout,
 		return err
 	case "run":
 		return bench(ctx, args[1:], getenv, stdout, stderr)
+	case "compare":
+		return compareRuns(args[1:], stdout)
 	default:
 		return fmt.Errorf("unknown command %q; %s", args[0], usage)
 	}
@@ -135,6 +139,39 @@ func bench(ctx context.Context, args []string, getenv func(string) string, stdou
 	}
 	if runErr != nil {
 		return fmt.Errorf("stopped after %d of %d levels: %w", len(levels), len(cfg.Concurrency), runErr)
+	}
+	return nil
+}
+
+func compareRuns(args []string, stdout io.Writer) error {
+	if len(args) != 2 {
+		return errors.New("usage: tokbench compare A.json B.json")
+	}
+	a, err := compare.Load(args[0])
+	if err != nil {
+		return err
+	}
+	b, err := compare.Load(args[1])
+	if err != nil {
+		return err
+	}
+
+	var s strings.Builder
+	s.WriteString(compare.Markdown(a, b))
+	problems := compare.Mismatches(a, b)
+	if len(problems) == 0 {
+		s.WriteString("\nFairness check passed: the manifests match on every field that must be equal.\n")
+	} else {
+		s.WriteString("\nFairness check FAILED. Do not publish a winner from this pair:\n")
+		for _, p := range problems {
+			fmt.Fprintf(&s, "- %s\n", p)
+		}
+	}
+	if _, err := io.WriteString(stdout, s.String()); err != nil {
+		return err
+	}
+	if len(problems) > 0 {
+		return fmt.Errorf("%d fairness mismatches", len(problems))
 	}
 	return nil
 }

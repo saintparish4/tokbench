@@ -132,3 +132,34 @@ func TestRunRejectsMissingAndUnknownCommands(t *testing.T) {
 		t.Error("unknown command: run returned no error")
 	}
 }
+
+func TestCompareAcceptsMatchedPairAndRejectsUnmatched(t *testing.T) {
+	srv := httptest.NewServer(stub.Handler(stub.Options{}))
+	defer srv.Close()
+	dir := t.TempDir()
+	write := func(name string, extra ...string) string {
+		path := filepath.Join(dir, name+".json")
+		args := sweep(srv.URL, append([]string{"--label", name, "--out", path}, extra...)...)
+		if _, _, err := runCLI(t, args...); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	a, b, short := write("cloud-a"), write("cloud-b"), write("cloud-c", "--gen-tokens", "4")
+
+	out, _, err := runCLI(t, "compare", a, b)
+	if err != nil {
+		t.Fatalf("matched pair rejected: %v\n%s", err, out)
+	}
+	if !strings.Contains(out, "| 1 | cloud-a |") || !strings.Contains(out, "Fairness check passed") {
+		t.Errorf("unexpected output for a matched pair:\n%s", out)
+	}
+
+	out, _, err = runCLI(t, "compare", a, short)
+	if err == nil {
+		t.Fatal("pair with different --gen-tokens was accepted")
+	}
+	if !strings.Contains(out, "gen tokens: 8 vs 4") {
+		t.Errorf("mismatch is not explained:\n%s", out)
+	}
+}
