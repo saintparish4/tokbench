@@ -1,0 +1,235 @@
+{
+  "manifest": {
+    "tool": "tokbench",
+    "version": "0.1.0-rc.2",
+    "commit": "f096a84830ffadd9cef7dfc5d9ae362a18c6f3e2",
+    "started_at": "2026-12-11T00:50:22Z",
+    "label": "runpod-h100",
+    "endpoint_host": "127.0.0.1:8000",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "gpu_type": "H100",
+    "gpu_hourly_usd": 4.39,
+    "concurrency": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "requests_per_level": 0,
+    "duration_per_level_s": 180,
+    "warmup_per_worker": 1,
+    "timeout_s": 120,
+    "prompt_tokens_target": 512,
+    "gen_tokens": 256,
+    "ignore_eos": true,
+    "prompts": 16,
+    "seed": 1,
+    "prompt_set_sha256": "8eae0f3ef371703d90d80f0d08c0d80caef0aac35a206f9029ec1269944acea6",
+    "wall_s": 911.920222759,
+    "est_gpu_spend_usd": 1.1120360494200028,
+    "interrupted": false
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 116,
+      "errors": 0,
+      "wall_s": 180.0877959,
+      "ttft_ms": {
+        "n": 116,
+        "min": 15.896704,
+        "p50": 34.198386,
+        "p95": 45.280056,
+        "p99": 47.015166,
+        "max": 47.171469,
+        "mean": 34.42907778448276
+      },
+      "itl_ms": {
+        "n": 29580,
+        "min": 0.956051,
+        "p50": 5.961127,
+        "p95": 6.307709,
+        "p99": 6.663334,
+        "max": 13.385193,
+        "mean": 5.951556290365141
+      },
+      "request_tok_per_s": {
+        "n": 116,
+        "min": 163.47017814657542,
+        "p50": 164.96040027001905,
+        "p95": 165.53927929533847,
+        "p99": 166.55688063373563,
+        "max": 166.74985953946086,
+        "mean": 164.92169844557182
+      },
+      "throughput_tok_per_s": 164.89734827167152,
+      "usd_per_1m_output_tokens": 7.395173162126213,
+      "output_tokens": 29696,
+      "text_chunks": 29696,
+      "prompt_tokens_mean": 572,
+      "output_tokens_mean": 256,
+      "token_source": "usage"
+    },
+    {
+      "concurrency": 2,
+      "requests": 230,
+      "errors": 0,
+      "wall_s": 180.270373933,
+      "ttft_ms": {
+        "n": 230,
+        "min": 26.220137,
+        "p50": 47.130141,
+        "p95": 50.609553,
+        "p99": 52.466313,
+        "max": 52.994329,
+        "mean": 46.56036369565217
+      },
+      "itl_ms": {
+        "n": 58650,
+        "min": 1.834967,
+        "p50": 5.978152,
+        "p95": 6.327768,
+        "p99": 6.668137,
+        "max": 9.687194,
+        "mean": 5.963208141159369
+      },
+      "request_tok_per_s": {
+        "n": 230,
+        "min": 162.73997835865967,
+        "p50": 163.23607530935357,
+        "p95": 163.80564641774424,
+        "p99": 165.10603700143798,
+        "max": 165.23124720723288,
+        "mean": 163.33251532423873
+      },
+      "throughput_tok_per_s": 326.6205018351134,
+      "usd_per_1m_output_tokens": 3.7335208218498543,
+      "output_tokens": 58880,
+      "text_chunks": 58880,
+      "prompt_tokens_mean": 572,
+      "output_tokens_mean": 256,
+      "token_source": "usage"
+    },
+    {
+      "concurrency": 4,
+      "requests": 456,
+      "errors": 0,
+      "wall_s": 181.39697979,
+      "ttft_ms": {
+        "n": 456,
+        "min": 38.242251,
+        "p50": 56.187243,
+        "p95": 60.787521,
+        "p99": 62.007546,
+        "max": 62.746195,
+        "mean": 55.9479268969298
+      },
+      "itl_ms": {
+        "n": 116280,
+        "min": 1.598659,
+        "p50": 6.029058,
+        "p95": 6.427887,
+        "p99": 6.710533,
+        "max": 11.481558,
+        "mean": 6.01918061332132
+      },
+      "request_tok_per_s": {
+        "n": 456,
+        "min": 160.3337798566472,
+        "p50": 160.87305535668793,
+        "p95": 161.39246381584587,
+        "p99": 162.2679919348802,
+        "max": 162.3936811344895,
+        "mean": 160.9025884877491
+      },
+      "throughput_tok_per_s": 643.538829230471,
+      "usd_per_1m_output_tokens": 1.8949042218674326,
+      "output_tokens": 116736,
+      "text_chunks": 116736,
+      "prompt_tokens_mean": 572,
+      "output_tokens_mean": 256,
+      "token_source": "usage"
+    },
+    {
+      "concurrency": 8,
+      "requests": 896,
+      "errors": 0,
+      "wall_s": 180.58278054,
+      "ttft_ms": {
+        "n": 896,
+        "min": 51.375468,
+        "p50": 77.515777,
+        "p95": 85.573701,
+        "p99": 88.188213,
+        "max": 92.346349,
+        "mean": 76.65910884709818
+      },
+      "itl_ms": {
+        "n": 228472,
+        "min": 1.290344,
+        "p50": 6.025432,
+        "p95": 6.513894,
+        "p99": 6.97718,
+        "max": 18.42498,
+        "mean": 6.021208025499845
+      },
+      "request_tok_per_s": {
+        "n": 896,
+        "min": 154.70399699253497,
+        "p50": 159.19196892684698,
+        "p95": 160.4041923989114,
+        "p99": 161.18588180668695,
+        "max": 161.3637749195929,
+        "mean": 158.80482609451926
+      },
+      "throughput_tok_per_s": 1270.1986275440702,
+      "usd_per_1m_output_tokens": 0.9600423256654282,
+      "output_tokens": 229376,
+      "text_chunks": 229368,
+      "prompt_tokens_mean": 572,
+      "output_tokens_mean": 256,
+      "token_source": "usage"
+    },
+    {
+      "concurrency": 16,
+      "requests": 1745,
+      "errors": 0,
+      "wall_s": 181.522546844,
+      "ttft_ms": {
+        "n": 1745,
+        "min": 19.947924,
+        "p50": 96.522848,
+        "p95": 117.841555,
+        "p99": 126.67111,
+        "max": 130.646173,
+        "mean": 92.75883297363902
+      },
+      "itl_ms": {
+        "n": 444587,
+        "min": 0.614886,
+        "p50": 6.150155,
+        "p95": 6.758242,
+        "p99": 8.025457,
+        "max": 33.107348,
+        "mean": 6.166141039625732
+      },
+      "request_tok_per_s": {
+        "n": 1745,
+        "min": 150.59788791003672,
+        "p50": 153.57702699612435,
+        "p95": 156.61839746184862,
+        "p99": 158.37686558636833,
+        "max": 159.65271662555566,
+        "mean": 153.8695358526856
+      },
+      "throughput_tok_per_s": 2460.9615045998116,
+      "usd_per_1m_output_tokens": 0.49551544880534154,
+      "output_tokens": 446720,
+      "text_chunks": 446332,
+      "prompt_tokens_mean": 572,
+      "output_tokens_mean": 256,
+      "token_source": "usage"
+    }
+  ]
+}
