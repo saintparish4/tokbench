@@ -27,6 +27,19 @@ func TestParseAppliesDefaults(t *testing.T) {
 	if c.Format != "table" || c.Host() != "127.0.0.1:8080" {
 		t.Errorf("format %q, host %q", c.Format, c.Host())
 	}
+	if c.IgnoreEOS {
+		t.Error("IgnoreEOS is on by default; it must be opt-in")
+	}
+}
+
+func TestParseReadsIgnoreEOS(t *testing.T) {
+	c, err := parse(nil, slices.Concat(base, []string{"--ignore-eos"})...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.IgnoreEOS {
+		t.Error("--ignore-eos did not set IgnoreEOS")
+	}
 }
 
 func TestParseReadsTheProposedInterface(t *testing.T) {

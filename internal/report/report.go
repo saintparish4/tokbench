@@ -47,6 +47,7 @@ type Manifest struct {
 	TimeoutS           float64   `json:"timeout_s"`
 	PromptTokensTarget int       `json:"prompt_tokens_target"`
 	GenTokens          int       `json:"gen_tokens"`
+	IgnoreEOS          bool      `json:"ignore_eos"`
 	Prompts            int       `json:"prompts"`
 	Seed               int64     `json:"seed"`
 	PromptSetSHA256    string    `json:"prompt_set_sha256"`

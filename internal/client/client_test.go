@@ -127,6 +127,7 @@ func TestStreamSendsOpenAIRequestShape(t *testing.T) {
 	type body struct {
 		Model         string `json:"model"`
 		MaxTokens     int    `json:"max_tokens"`
+		IgnoreEOS     bool   `json:"ignore_eos"`
 		Stream        bool   `json:"stream"`
 		StreamOptions struct {
 			IncludeUsage bool `json:"include_usage"`
@@ -151,7 +152,8 @@ func TestStreamSendsOpenAIRequestShape(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := &Client{BaseURL: srv.URL + "/v1", APIKey: "secret", Model: "m", MaxTokens: 9, HTTP: srv.Client(), Now: time.Now}
+	c := &Client{BaseURL: srv.URL + "/v1", APIKey: "secret", Model: "m", MaxTokens: 9, IgnoreEOS: true,
+		HTTP: srv.Client(), Now: time.Now}
 	if _, err := c.Stream(t.Context(), "hello"); err != nil {
 		t.Fatal(err)
 	}
@@ -163,11 +165,32 @@ func TestStreamSendsOpenAIRequestShape(t *testing.T) {
 		t.Errorf("Authorization = %q", s.auth)
 	}
 	b := s.body
-	if b.Model != "m" || b.MaxTokens != 9 || !b.Stream || !b.StreamOptions.IncludeUsage {
+	if b.Model != "m" || b.MaxTokens != 9 || !b.IgnoreEOS || !b.Stream || !b.StreamOptions.IncludeUsage {
 		t.Errorf("request body = %+v", b)
 	}
 	if len(b.Messages) != 1 || b.Messages[0].Role != "user" || b.Messages[0].Content != "hello" {
 		t.Errorf("messages = %+v", b.Messages)
+	}
+}
+
+func TestStreamOmitsIgnoreEOSWhenOff(t *testing.T) {
+	got := make(chan map[string]any, 1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode request: %v", err)
+		}
+		got <- body
+		_, _ = io.WriteString(w, textChunk+usageChunk+done)
+	}))
+	defer srv.Close()
+
+	c := &Client{BaseURL: srv.URL + "/v1", Model: "m", MaxTokens: 1, HTTP: srv.Client(), Now: time.Now}
+	if _, err := c.Stream(t.Context(), "hello"); err != nil {
+		t.Fatal(err)
+	}
+	if v, ok := (<-got)["ignore_eos"]; ok {
+		t.Errorf("ignore_eos = %v was sent; servers other than vLLM may reject it", v)
 	}
 }
 

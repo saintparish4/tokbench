@@ -106,8 +106,8 @@ runs differ in any of:
 - binary version or commit
 - model or GPU type
 - concurrency levels, requests or duration per level, or warmup
-- prompt length target, `--gen-tokens`, number of prompts, seed or the prompt
-  set's hash
+- prompt length target, `--gen-tokens`, `--ignore-eos`, number of prompts,
+  seed or the prompt set's hash
 
 It also fails if both runs have the same name (give each a distinct
 `--label`), if either run was interrupted, if any level counted tokens from
@@ -191,6 +191,7 @@ dropped.
 | `--timeout` | 2m | Per-request timeout |
 | `--prompt-tokens` | 512 | Target prompt length in words |
 | `--gen-tokens` | 256 | `max_tokens` for each completion |
+| `--ignore-eos` | off | Send vLLM's `ignore_eos` so every completion runs to `--gen-tokens`; leave off for servers that reject unknown fields |
 | `--prompts` | 16 | Distinct prompts in the set |
 | `--seed` | 1 | Seed for the prompt set and for each request |
 | `--gpu-hourly-usd` | 0 | GPU price per hour; 0 leaves the cost column empty |

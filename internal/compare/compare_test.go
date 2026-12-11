@@ -43,6 +43,7 @@ func TestMismatchesFlagsEachUnfairDifference(t *testing.T) {
 		"concurrency sweep": func(r *report.Report) { r.Manifest.Concurrency = []int{1, 4} },
 		"duration per":      func(r *report.Report) { r.Manifest.DurationPerLevelS = 60 },
 		"gen tokens":        func(r *report.Report) { r.Manifest.GenTokens = 128 },
+		"ignore_eos":        func(r *report.Report) { r.Manifest.IgnoreEOS = true },
 		"seed":              func(r *report.Report) { r.Manifest.Seed = 2 },
 		"prompt set sha256": func(r *report.Report) { r.Manifest.PromptSetSHA256 = "beef" },
 		"distinct --label":  func(r *report.Report) { r.Manifest.Label = "lambda-h100" },

@@ -37,7 +37,7 @@ func TestRunSweepReportsEveryLevel(t *testing.T) {
 
 	out, progress, err := runCLI(t, sweep(srv.URL,
 		"--gpu-hourly-usd", "3.60", "--gpu-type", "none", "--label", "stub",
-		"--format", "json", "--out", path)...)
+		"--ignore-eos", "--format", "json", "--out", path)...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +60,7 @@ func TestRunSweepReportsEveryLevel(t *testing.T) {
 	if m.EndpointHost != strings.TrimPrefix(srv.URL, "http://") || m.Label != "stub" || m.GPUType != "none" {
 		t.Errorf("manifest identity: %+v", m)
 	}
-	if len(m.PromptSetSHA256) != 64 || m.GenTokens != 8 || m.Interrupted {
+	if len(m.PromptSetSHA256) != 64 || m.GenTokens != 8 || !m.IgnoreEOS || m.Interrupted {
 		t.Errorf("manifest run settings: %+v", m)
 	}
 	file, err := os.ReadFile(path)
@@ -146,6 +146,7 @@ func TestCompareAcceptsMatchedPairAndRejectsUnmatched(t *testing.T) {
 		return path
 	}
 	a, b, short := write("cloud-a"), write("cloud-b"), write("cloud-c", "--gen-tokens", "4")
+	eos := write("cloud-d", "--ignore-eos")
 
 	out, _, err := runCLI(t, "compare", a, b)
 	if err != nil {
@@ -161,5 +162,13 @@ func TestCompareAcceptsMatchedPairAndRejectsUnmatched(t *testing.T) {
 	}
 	if !strings.Contains(out, "gen tokens: 8 vs 4") {
 		t.Errorf("mismatch is not explained:\n%s", out)
+	}
+
+	out, _, err = runCLI(t, "compare", a, eos)
+	if err == nil {
+		t.Fatal("pair with and without --ignore-eos was accepted")
+	}
+	if !strings.Contains(out, "ignore_eos: false vs true") {
+		t.Errorf("ignore_eos mismatch is not explained:\n%s", out)
 	}
 }

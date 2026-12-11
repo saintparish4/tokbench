@@ -53,6 +53,10 @@ type Client struct {
 	Model     string
 	MaxTokens int
 	Seed      int64
+	// IgnoreEOS asks the server to keep generating past end-of-sequence
+	// until MaxTokens, so every completion has the same length. It is a vLLM
+	// extension; servers that reject unknown fields must leave it false.
+	IgnoreEOS bool
 	HTTP      *http.Client
 	Now       func() time.Time
 }
@@ -75,6 +79,7 @@ type request struct {
 	Seed          int64         `json:"seed"`
 	Stream        bool          `json:"stream"`
 	StreamOptions streamOptions `json:"stream_options"`
+	IgnoreEOS     bool          `json:"ignore_eos,omitempty"`
 }
 
 type message struct {
@@ -120,6 +125,7 @@ func (c *Client) Stream(ctx context.Context, prompt string) (Trace, error) {
 		Seed:          c.Seed,
 		Stream:        true,
 		StreamOptions: streamOptions{IncludeUsage: true},
+		IgnoreEOS:     c.IgnoreEOS,
 	})
 	if err != nil {
 		return Trace{}, fmt.Errorf("encode request: %w", err)

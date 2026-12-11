@@ -4,7 +4,7 @@
 // A comparison is only worth publishing if the two runs differ in the thing
 // being compared (the cloud) and in nothing else. Mismatches is that rule as
 // code: it returns one line for every difference in what was run (binary,
-// model, GPU type, sweep, prompt set), in how tokens were counted, or in how
+// model, GPU type, sweep, prompt set, ignore_eos), in how tokens were counted, or in how
 // much text came back. An empty result is the only state in which a winner
 // may be named. Hourly price and label are expected to differ and are never
 // reported.
@@ -70,6 +70,7 @@ func Mismatches(a, b report.Report) []string {
 	diff(&out, "warmup per worker", ma.WarmupPerWorker, mb.WarmupPerWorker)
 	diff(&out, "prompt tokens target", ma.PromptTokensTarget, mb.PromptTokensTarget)
 	diff(&out, "gen tokens", ma.GenTokens, mb.GenTokens)
+	diff(&out, "ignore_eos", ma.IgnoreEOS, mb.IgnoreEOS)
 	diff(&out, "prompts in set", ma.Prompts, mb.Prompts)
 	diff(&out, "seed", ma.Seed, mb.Seed)
 	diff(&out, "prompt set sha256", ma.PromptSetSHA256, mb.PromptSetSHA256)

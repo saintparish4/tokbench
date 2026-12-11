@@ -5,7 +5,9 @@
 // names. The rest exist because a sweep needs a stopping rule (--requests,
 // --duration), a fair start (--warmup), a failure bound (--timeout), a
 // reproducible prompt set (--prompts, --seed) and manifest fields the tool
-// cannot discover (--gpu-type, --label).
+// cannot discover (--gpu-type, --label). --ignore-eos exists so every
+// completion runs to --gen-tokens on vLLM, which keeps output length equal
+// across the two clouds instead of leaving it to the model.
 //
 // The API key is the one value that must never be printed. It is not a flag
 // default, so -h cannot show it, and Host is the only accessor a report
@@ -35,6 +37,7 @@ type Config struct {
 	Timeout      time.Duration
 	PromptTokens int
 	GenTokens    int
+	IgnoreEOS    bool
 	Prompts      int
 	Seed         int64
 	GPUHourlyUSD float64
@@ -63,6 +66,7 @@ func Parse(args []string, getenv func(string) string, errOut io.Writer) (Config,
 	fs.DurationVar(&c.Timeout, "timeout", 2*time.Minute, "per-request timeout")
 	fs.IntVar(&c.PromptTokens, "prompt-tokens", 512, "target prompt length in words, about one token each")
 	fs.IntVar(&c.GenTokens, "gen-tokens", 256, "max_tokens for each completion")
+	fs.BoolVar(&c.IgnoreEOS, "ignore-eos", false, "send ignore_eos so each completion runs to --gen-tokens (vLLM only)")
 	fs.IntVar(&c.Prompts, "prompts", 16, "number of distinct prompts in the set")
 	fs.Int64Var(&c.Seed, "seed", 1, "seed for the prompt set and for each request")
 	fs.Float64Var(&c.GPUHourlyUSD, "gpu-hourly-usd", 0, "GPU price per hour; 0 leaves the cost column empty")

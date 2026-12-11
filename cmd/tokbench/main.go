@@ -86,6 +86,7 @@ func bench(ctx context.Context, args []string, getenv func(string) string, stdou
 		Model:     cfg.Model,
 		MaxTokens: cfg.GenTokens,
 		Seed:      cfg.Seed,
+		IgnoreEOS: cfg.IgnoreEOS,
 		HTTP:      client.NewHTTPClient(slices.Max(cfg.Concurrency)),
 		Now:       time.Now,
 	}
@@ -124,6 +125,7 @@ func bench(ctx context.Context, args []string, getenv func(string) string, stdou
 		TimeoutS:           cfg.Timeout.Seconds(),
 		PromptTokensTarget: cfg.PromptTokens,
 		GenTokens:          cfg.GenTokens,
+		IgnoreEOS:          cfg.IgnoreEOS,
 		Prompts:            cfg.Prompts,
 		Seed:               cfg.Seed,
 		PromptSetSHA256:    prompt.Hash(prompts),
