@@ -43,7 +43,7 @@ against 32.5 ms). Runpod's drop from 32 to 64 is odd in itself. Neither
 manifest holds anything that would show the cause. In a whole request it is
 small: at 32, a 256-token completion takes about 1.7 s on both clouds.
 
-**Throughput is close to a tie.** Runpod was 0.7% to 3.4% faster at six levels
+**Throughput is close to a tie.** Runpod was 0.7% to just under 3.5% faster at six levels
 and Lambda 1.4% faster at 32. Runpod's own two sweeps, on the same machine half
 an hour apart, differed by up to 1.9% in throughput and 12% in median time to
 first token over levels 1 to 16. So the throughput gap is about the size of
