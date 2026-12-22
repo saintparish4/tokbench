@@ -214,10 +214,6 @@ stream was missing its usage field. More detail is in
 - It measures speed, not output quality.
 - The whole comparison ran under a $25 GPU cap.
 
-## Demo
-
-TODO(run): link to the three-minute demo.
-
 ## Install
 
 Download a binary for Linux, macOS or Windows (amd64 or arm64) from the
